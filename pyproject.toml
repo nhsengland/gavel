@@ -4,10 +4,10 @@ build-backend = "flit_core.buildapi"
 
 [project]
 name = "gavel"
-version = "0.0.1"
-description = "GAVEL is a Python package that validates dataframe values against rule chains, assigning each a status (approve/reject/review), confidence score, and interpretable reasioning."
+dynamic = ["version"]
+description = "GAVEL: Guided Approval & Validation Engine with Logic - A Python package that validates dataframe values against rule chains, assigning each a status (approve/reject/review), confidence score, and interpretable reasoning."
 authors = [
-  { name = "NHS England" },
+  { name = "NHS England", email = "england.datascience@nhs.net" },
 ]
 license = { file = "LICENSE" }
 readme = "README.md"
@@ -16,24 +16,93 @@ classifiers = [
     "License :: OSI Approved :: MIT License"
 ]
 dependencies = [
-    "mkdocs",
-    "pip",
-    "pytest",
-    "python-dotenv",
-    "ruff",
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
 ]
-requires-python = "~=3.12.0"
+requires-python = ">=3.9"
 
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "pytest-mock>=3.0.0",
+    "ruff>=0.1.0",
+    "pre-commit>=4.3.0",
+    "pymarkdownlnt>=0.9.0",
+]
+docs = [
+    "mkdocs>=1.5.0",
+    "mkdocs-material>=9.0.0",
+    "mkdocstrings>=0.24.0",
+    "mkdocstrings-python>=1.8.0",
+]
 
 [tool.ruff]
-line-length = 99
+line-length = 100
 src = ["gavel"]
-include = ["pyproject.toml", "gavel/**/*.py"]
+include = ["pyproject.toml", "gavel/**/*.py", "tests/**/*.py"]
 
 [tool.ruff.lint]
-extend-select = ["I"]  # Add import sorting
+extend-select = [
+    "I",
+    "F",
+    "E",
+    "W",
+    "UP",
+    "B",
+    "SIM",
+    "C4",
+    "PIE",
+    "RET",
+    "PT",
+    "ARG",
+    "PL",
+    "PERF",
+]
+
+# Ignore some overly strict rules that don't fit our project
+ignore = [
+    "PLR0913",
+    "PLR2004",
+    "PLR0915",
+    "PLR0912",
+    "ARG002",
+]
 
 [tool.ruff.lint.isort]
 known-first-party = ["gavel"]
 force-sort-within-sections = true
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.coverage.run]
+source = ["gavel"]
+branch = true
+omit = [
+    "tests/*",
+    "*/tests/*", 
+    "*/__pycache__/*",
+    "*/venv/*",
+    "*/.venv/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if self.debug:",
+    "if settings.DEBUG",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if 0:",
+    "if __name__ == .__main__.:",
+    "class .*\\bProtocol\\):",
+    "@(abc\\.)?abstractmethod",
+]
+show_missing = true
+skip_covered = false
+
+[tool.coverage.html]
+directory = "htmlcov"
 
